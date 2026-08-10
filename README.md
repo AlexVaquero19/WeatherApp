@@ -61,19 +61,6 @@ La aplicación estará disponible en \`http://localhost:4321\`
 npm run build
 \`\`\`
 
-## 📱 Capturas de Pantalla
-
-*(Añade aquí algunas capturas de tu aplicación funcionando en modo escritorio y móvil)*
-
-## 🤝 Contribución
-
-Si quieres contribuir a mejorar esta aplicación:
-1. Haz un Fork del proyecto.
-2. Crea una rama para tu función (\`git checkout -b feature/NuevaCaracteristica\`).
-3. Haz un commit con tus cambios (\`git commit -m 'Añade una nueva característica'\`).
-4. Sube la rama (\`git push origin feature/NuevaCaracteristica\`).
-5. Abre un Pull Request.
-
 ---
 <div align="center">
   Hecho con ❤️ usando Astro y Tailwind.
