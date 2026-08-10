@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AnimatedBackground from '../components/AnimatedBackground.astro';
+import WeatherApp from '../components/WeatherApp.astro';
+---
+
+<Layout
+  title="WeatherApp — El tiempo en tiempo real"
+  description="App del tiempo minimalista y completa. Consulta el tiempo por geolocalización o añade múltiples ciudades. Datos de Open-Meteo."
+>
+  <!-- Dynamic animated background (fixed, behind everything) -->
+  <AnimatedBackground />
+
+  <!-- Main interactive island -->
+  <WeatherApp />
+</Layout>

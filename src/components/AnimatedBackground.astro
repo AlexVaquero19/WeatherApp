@@ -1,0 +1,184 @@
+---
+// AnimatedBackground.astro
+// Renders dynamic background particles based on weather type
+---
+<div id="animated-bg" aria-hidden="true"></div>
+
+<script>
+  // Animated background manager
+  const bg = document.getElementById('animated-bg');
+  let currentParticles: HTMLElement[] = [];
+
+  function clearParticles() {
+    currentParticles.forEach(el => el.remove());
+    currentParticles = [];
+  }
+
+  function createRain(count = 80) {
+    clearParticles();
+    for (let i = 0; i < count; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      const left = Math.random() * 110 - 5;
+      const height = 15 + Math.random() * 35;
+      const duration = 0.6 + Math.random() * 0.8;
+      const delay = Math.random() * 3;
+      drop.style.cssText = `
+        left: ${left}%;
+        height: ${height}px;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+        top: 0;
+      `;
+      bg!.appendChild(drop);
+      currentParticles.push(drop);
+    }
+  }
+
+  function createSnow(count = 60) {
+    clearParticles();
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snow-flake';
+      const left = Math.random() * 100;
+      const size = 2 + Math.random() * 5;
+      const duration = 3 + Math.random() * 5;
+      const delay = Math.random() * 5;
+      flake.style.cssText = `
+        left: ${left}%;
+        width: ${size}px;
+        height: ${size}px;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+        opacity: ${0.4 + Math.random() * 0.6};
+        top: -10px;
+      `;
+      bg!.appendChild(flake);
+      currentParticles.push(flake);
+    }
+  }
+
+  function createStars(count = 120) {
+    clearParticles();
+    for (let i = 0; i < count; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = 0.5 + Math.random() * 2.5;
+      const duration = 2 + Math.random() * 4;
+      star.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        width: ${size}px;
+        height: ${size}px;
+        animation-duration: ${duration}s;
+        animation-delay: ${Math.random() * 4}s;
+      `;
+      bg!.appendChild(star);
+      currentParticles.push(star);
+    }
+  }
+
+  function createSunRays() {
+    clearParticles();
+    const sunX = 75, sunY = 10;
+    for (let i = 0; i < 12; i++) {
+      const ray = document.createElement('div');
+      ray.className = 'sun-ray';
+      const angle = (i / 12) * 360;
+      const length = 80 + Math.random() * 120;
+      const duration = 2 + Math.random() * 2;
+      ray.style.cssText = `
+        left: ${sunX}%;
+        top: ${sunY}%;
+        height: ${length}px;
+        transform-origin: top center;
+        transform: rotate(${angle}deg);
+        animation-duration: ${duration}s;
+        animation-delay: ${Math.random() * 2}s;
+      `;
+      bg!.appendChild(ray);
+      currentParticles.push(ray);
+    }
+  }
+
+  function createStorm(count = 40) {
+    clearParticles();
+    // Heavy rain
+    for (let i = 0; i < count; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      drop.style.cssText = `
+        left: ${Math.random() * 110 - 5}%;
+        height: ${20 + Math.random() * 40}px;
+        width: 2px;
+        animation-duration: ${0.4 + Math.random() * 0.5}s;
+        animation-delay: ${Math.random() * 2}s;
+        opacity: 0.8;
+      `;
+      bg!.appendChild(drop);
+      currentParticles.push(drop);
+    }
+    // Lightning
+    for (let i = 0; i < 3; i++) {
+      const bolt = document.createElement('div');
+      bolt.className = 'lightning-bolt';
+      bolt.style.cssText = `
+        left: ${20 + Math.random() * 60}%;
+        top: 0;
+        height: ${40 + Math.random() * 30}%;
+        animation-duration: ${3 + Math.random() * 4}s;
+        animation-delay: ${Math.random() * 5}s;
+      `;
+      bg!.appendChild(bolt);
+      currentParticles.push(bolt);
+    }
+  }
+
+  function createFog() {
+    clearParticles();
+    for (let i = 0; i < 5; i++) {
+      const layer = document.createElement('div');
+      layer.className = 'fog-layer';
+      layer.style.cssText = `
+        top: ${15 + i * 15}%;
+        animation-duration: ${20 + i * 8}s;
+        animation-delay: ${i * 3}s;
+        opacity: ${0.4 + i * 0.1};
+      `;
+      bg!.appendChild(layer);
+      currentParticles.push(layer);
+    }
+  }
+
+  function createClouds() {
+    clearParticles();
+    // Subtle particle-like floating dots for cloudy
+    for (let i = 0; i < 20; i++) {
+      const fog = document.createElement('div');
+      fog.className = 'fog-layer';
+      fog.style.cssText = `
+        top: ${Math.random() * 80}%;
+        animation-duration: ${30 + Math.random() * 20}s;
+        animation-delay: ${Math.random() * 10}s;
+        opacity: 0.05;
+      `;
+      bg!.appendChild(fog);
+      currentParticles.push(fog);
+    }
+  }
+
+  // Public API
+  (window as any).setWeatherParticles = function(type: string) {
+    switch (type) {
+      case 'rain':   createRain(); break;
+      case 'sleet':  createRain(50); break;
+      case 'snow':   createSnow(); break;
+      case 'storm':  createStorm(); break;
+      case 'stars':  createStars(); break;
+      case 'sun':    createSunRays(); break;
+      case 'fog':    createFog(); break;
+      case 'clouds': createClouds(); break;
+      default:       clearParticles(); break;
+    }
+  };
+</script>
