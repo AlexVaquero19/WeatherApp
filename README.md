@@ -1,67 +1,45 @@
 <div align="center">
-  <img src="public/favicon.svg" alt="WeatherApp Logo" width="120" height="120">
-  <br/>
-  <h1>🌤️ WeatherApp</h1>
-  <p>
-    <strong>Una aplicación meteorológica moderna, rápida y elegante construida con Astro y Tailwind CSS</strong>
-  </p>
-  <p>
-    <img src="https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white" alt="Astro" />
-    <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="TailwindCSS" />
-    <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  </p>
+
+# 🌤️ WeatherApp
+
+**El tiempo en tiempo real, con diseño minimalista y sin API key.**
+
+![Astro](https://img.shields.io/badge/Astro-7.5-FF5D01?style=for-the-badge&logo=astro&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Ready-6366F1?style=for-the-badge&logo=pwa&logoColor=white)
+![Open-Meteo](https://img.shields.io/badge/API-Open--Meteo-38BDF8?style=for-the-badge)
+
+[**🌐 Ver Demo en Vivo**](https://alexvaquero19.github.io/WeatherApp) · [**🐛 Reportar Issue**](https://github.com/AlexVaquero19/WeatherApp/issues)
+
 </div>
 
-<hr/>
+---
 
-## ✨ Características
+## ✨ Qué incluye
 
-- 📍 **Geolocalización Automática**: Detecta tu ubicación actual para ofrecerte el clima en tiempo real.
-- 🌆 **Gestión de Múltiples Ciudades**: Busca y guarda tus ciudades favoritas para acceder rápidamente a ellas.
-- 🎨 **Diseño Moderno (Glassmorphism)**: Interfaz minimalista y elegante con efectos translúcidos y desenfoques.
-- 🌓 **Modo Claro / Oscuro**: Adaptación completa del tema de la aplicación, incluyendo una gráfica interactiva que cambia de color.
-- 📊 **Pronóstico Extendido**: Alterna fácilmente entre una previsión detallada de 7 o 14 días.
-- 📉 **Gráfica de 24 Horas**: Visualiza la evolución de la temperatura durante las próximas 24 horas de forma fluida.
-- ⚡ **Extremadamente Rápida**: Construida con [Astro](https://astro.build), entregando el mínimo JavaScript posible al cliente.
-- 🆓 **API Abierta**: Utiliza [Open-Meteo](https://open-meteo.com) para obtener datos precisos y sin necesidad de API keys.
-
-## 🛠️ Tecnologías Utilizadas
-
-- **Core**: [Astro JS](https://astro.build/)
-- **Estilos**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Lógica**: Vanilla JavaScript / TypeScript
-- **Gráficos**: SVG generado dinámicamente sin librerías externas.
-- **Datos meteorológicos**: [Open-Meteo API](https://open-meteo.com/)
-- **Geocodificación**: Nominatim (OpenStreetMap)
-
-## 🚀 Instalación y Uso Local
-
-Para correr este proyecto en tu máquina local, sigue estos pasos:
-
-### 1. Clonar el repositorio
-\`\`\`bash
-git clone https://github.com/AlexVaquero19/WeatherApp.git
-cd WeatherApp
-\`\`\`
-
-### 2. Instalar las dependencias
-Asegúrate de tener Node.js instalado (v18+ recomendado).
-\`\`\`bash
-npm install
-\`\`\`
-
-### 3. Iniciar el servidor de desarrollo
-\`\`\`bash
-npm run dev
-\`\`\`
-La aplicación estará disponible en \`http://localhost:4321\`
-
-### 4. Compilar para producción (Opcional)
-\`\`\`bash
-npm run build
-\`\`\`
+| | Función |
+| :---: | :--- |
+| 🌡️ | **Tiempo actual y geolocalización** con fondo animado según el clima |
+| 📊 | **Previsión 24 h interactiva** (Temperatura, Lluvia % y Viento) |
+| 📅 | **Previsión 7 y 14 días** con modal de detalle por día |
+| 🧭 | **Viento con brújula SVG** y rachas en tiempo real |
+| 🌙 | **Fase lunar** con iluminación y cuenta atrás a luna llena |
+| 🍃 | **Calidad del aire (EAQI) y polen** |
+| 🗺️ | **Radar de lluvia en vivo** (RainViewer) |
+| 🏙️ | **Múltiples ciudades**, favoritas (`★`) y **comparador** |
+| 📱 | **PWA instalable** con caché offline y modo oscuro/claro |
 
 ---
+
+## 🚀 Arrancar en local
+
+```bash
+pnpm install
+pnpm dev
+```
+
+---
+
 <div align="center">
-  Hecho con ❤️ usando Astro y Tailwind.
+  <sub>Datos por <a href="https://open-meteo.com/">Open-Meteo</a> · Radar por <a href="https://www.rainviewer.com/">RainViewer</a></sub>
 </div>
