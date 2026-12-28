@@ -7,6 +7,23 @@
 
 const WEATHER_BASE = 'https://api.open-meteo.com/v1/forecast';
 const GEO_BASE = 'https://geocoding-api.open-meteo.com/v1/search';
+const AIR_QUALITY_BASE = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+
+/**
+ * Fetch current air quality data (EAQI + pollutants) for a lat/lon location
+ */
+export async function fetchAirQuality(latitude, longitude) {
+  const params = new URLSearchParams({
+    latitude: latitude.toString(),
+    longitude: longitude.toString(),
+    current: ['european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', 'grass_pollen', 'birch_pollen', 'olive_pollen'].join(','),
+    timezone: 'auto',
+  });
+
+  const res = await fetch(`${AIR_QUALITY_BASE}?${params}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Air Quality API error: ${res.status}`);
+  return res.json();
+}
 
 /**
  * Fetch complete weather data for a lat/lon location
@@ -42,6 +59,7 @@ export async function fetchWeather(latitude, longitude) {
       'wind_speed_10m',
       'visibility',
       'uv_index',
+      'surface_pressure',
     ].join(','),
     daily: [
       'weather_code',
@@ -62,7 +80,7 @@ export async function fetchWeather(latitude, longitude) {
     wind_speed_unit: 'kmh',
   });
 
-  const res = await fetch(`${WEATHER_BASE}?${params}`);
+  const res = await fetch(`${WEATHER_BASE}?${params}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Weather API error: ${res.status}`);
   return res.json();
 }
@@ -128,10 +146,16 @@ export async function reversGeocode(latitude, longitude) {
 /**
  * Parse hourly data into a clean array for the next 24 hours
  */
-export function parseHourlyForecast(hourlyData, currentHour = new Date().getHours()) {
+export function parseHourlyForecast(hourlyData, currentTime) {
   const times = hourlyData.time;
-  const now = new Date();
-  const nowStr = now.toISOString().slice(0, 13); // "2024-01-01T15"
+  let nowStr;
+  if (currentTime && typeof currentTime === 'string') {
+    nowStr = currentTime.slice(0, 13); // "2026-12-28T23" in the city's own timezone
+  } else {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    nowStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}`;
+  }
 
   // Find the index for the current hour
   const startIdx = times.findIndex((t) => t >= nowStr);

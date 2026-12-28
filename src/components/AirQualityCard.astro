@@ -1,0 +1,55 @@
+---
+// AirQualityCard.astro — Air Quality Index (AQI) card powered by Open-Meteo Air Quality API
+---
+<section id="aqi-section" class="hidden glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 fade-in fade-in-delay-5 h-full flex flex-col justify-between">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-muted)">Calidad del aire</h2>
+    <span id="aqi-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+  </div>
+
+  <div class="flex items-center gap-4 mb-3">
+    <div class="text-4xl font-light leading-none" id="aqi-value" style="color:var(--text-primary)">--</div>
+    <div class="flex-1 min-w-0">
+      <div class="text-sm font-medium" id="aqi-label" style="color:var(--text-primary)">—</div>
+      <div class="text-xs truncate" id="aqi-desc" style="color:var(--text-muted)">Índice europeo de calidad del aire (EAQI)</div>
+    </div>
+  </div>
+
+  <div class="w-full h-1.5 rounded-full overflow-hidden mb-3" style="background:var(--glass-border)">
+    <div id="aqi-bar" class="h-full rounded-full transition-all duration-700" style="width:0%"></div>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+    <div class="rounded-2xl p-2.5" style="background:var(--glass-bg)">
+      <div style="color:var(--text-muted)">PM2.5</div>
+      <div class="font-semibold mt-0.5" id="aqi-pm25" style="color:var(--text-primary)">--</div>
+    </div>
+    <div class="rounded-2xl p-2.5" style="background:var(--glass-bg)">
+      <div style="color:var(--text-muted)">PM10</div>
+      <div class="font-semibold mt-0.5" id="aqi-pm10" style="color:var(--text-primary)">--</div>
+    </div>
+    <div class="rounded-2xl p-2.5" style="background:var(--glass-bg)">
+      <div style="color:var(--text-muted)">O₃</div>
+      <div class="font-semibold mt-0.5" id="aqi-o3" style="color:var(--text-primary)">--</div>
+    </div>
+    <div class="rounded-2xl p-2.5" style="background:var(--glass-bg)">
+      <div style="color:var(--text-muted)">NO₂</div>
+      <div class="font-semibold mt-0.5" id="aqi-no2" style="color:var(--text-primary)">--</div>
+    </div>
+  </div>
+
+  <div id="aqi-pollen-row" class="hidden mt-3 pt-3 border-t grid grid-cols-3 gap-2 text-xs" style="border-color:var(--divider)">
+    <div>
+      <span style="color:var(--text-muted)">Gramíneas:</span>
+      <span class="font-semibold ml-1" id="pollen-grass" style="color:var(--text-primary)">--</span>
+    </div>
+    <div>
+      <span style="color:var(--text-muted)">Abedul:</span>
+      <span class="font-semibold ml-1" id="pollen-birch" style="color:var(--text-primary)">--</span>
+    </div>
+    <div>
+      <span style="color:var(--text-muted)">Olivo:</span>
+      <span class="font-semibold ml-1" id="pollen-olive" style="color:var(--text-primary)">--</span>
+    </div>
+  </div>
+</section>

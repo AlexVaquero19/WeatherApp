@@ -1,0 +1,15 @@
+---
+// RadarCard.astro — Live precipitation radar powered by RainViewer embed (no API key)
+---
+<section id="radar-card" class="glass rounded-3xl p-4 mb-4 fade-in fade-in-delay-5">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-muted)">Radar de lluvia</h2>
+    <a id="radar-external" href="https://www.rainviewer.com/map.html" target="_blank" rel="noopener"
+      class="text-xs font-medium hover:opacity-80 transition-smooth" style="color:#818cf8">
+      Abrir mapa ↗
+    </a>
+  </div>
+  <div class="rounded-2xl overflow-hidden border h-[280px] md:h-[380px]" style="border-color:var(--glass-border);background:var(--glass-bg)">
+    <iframe id="radar-iframe" title="Radar de lluvia en vivo" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>

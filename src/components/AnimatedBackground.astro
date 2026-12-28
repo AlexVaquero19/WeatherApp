@@ -167,8 +167,17 @@
     }
   }
 
+  // Respect user's reduced-motion preference
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   // Public API
   (window as any).setWeatherParticles = function(type: string) {
+    let disabled = false;
+    try { disabled = localStorage.getItem('weather-animated-bg') === 'off'; } catch {}
+    if (prefersReducedMotion.matches || disabled) {
+      clearParticles();
+      return;
+    }
     switch (type) {
       case 'rain':   createRain(); break;
       case 'sleet':  createRain(50); break;

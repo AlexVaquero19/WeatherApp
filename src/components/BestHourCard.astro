@@ -1,0 +1,18 @@
+---
+// BestHourCard.astro — Highlights the best upcoming hour to go out / exercise
+---
+<section id="best-hour-card" class="hidden glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 fade-in fade-in-delay-5">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 text-xl" style="background:rgba(52,211,153,0.16)">
+        🏃
+      </div>
+      <div class="min-w-0">
+        <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-muted)">Mejor hora para salir</div>
+        <div id="best-hour-title" class="text-sm font-semibold truncate mt-0.5" style="color:var(--text-primary)">—</div>
+        <div id="best-hour-desc" class="text-xs truncate" style="color:var(--text-secondary)">—</div>
+      </div>
+    </div>
+    <span id="best-hour-score" class="text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0" style="background:rgba(52,211,153,0.16);color:#34d399">—</span>
+  </div>
+</section>

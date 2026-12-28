@@ -1,5 +1,16 @@
 ---
 // WeatherApp.astro — Main interactive island
+import HourlyForecast from './HourlyForecast.astro';
+import DailyForecast from './DailyForecast.astro';
+import AirQualityCard from './AirQualityCard.astro';
+import WindCard from './WindCard.astro';
+import MoonPhaseCard from './MoonPhaseCard.astro';
+import BestHourCard from './BestHourCard.astro';
+import RadarCard from './RadarCard.astro';
+import SearchModal from './SearchModal.astro';
+import DayDetailModal from './DayDetailModal.astro';
+import CompareModal from './CompareModal.astro';
+import SettingsModal from './SettingsModal.astro';
 ---
 
 <div id="weather-app" class="relative z-10 min-h-dvh">
@@ -16,8 +27,8 @@
       </div>
     </div>
     <div class="text-center">
-      <p class="text-white/70 text-lg font-light" id="loading-msg">Obteniendo tu ubicación…</p>
-      <p class="text-white/40 text-sm mt-1">Esto solo tarda un momento</p>
+      <p class="text-lg font-light" id="loading-msg" style="color:var(--text-secondary)">Obteniendo tu ubicación…</p>
+      <p class="text-sm mt-1" style="color:var(--text-muted)">Esto solo tarda un momento</p>
     </div>
   </div>
 
@@ -26,12 +37,12 @@
     <div class="text-6xl">⚠️</div>
     <div>
       <h2 class="text-xl font-semibold mb-2" style="color:var(--text-primary)">No se pudo obtener el tiempo</h2>
-      <p class="text-white/60 text-sm mb-6 max-w-xs" id="error-msg">Comprueba tu conexión</p>
+      <p class="text-sm mb-6 max-w-xs" id="error-msg" style="color:var(--text-secondary)">Comprueba tu conexión</p>
       <button id="btn-retry" class="px-6 py-3 bg-indigo-500/80 hover:bg-indigo-500 text-white rounded-2xl font-medium transition-smooth">
         Reintentar
       </button>
     </div>
-    <button id="btn-search-fallback" class="text-white/50 hover:text-white/80 text-sm underline underline-offset-2 transition-smooth">
+    <button id="btn-search-fallback" class="text-sm underline underline-offset-2 transition-smooth hover:opacity-80" style="color:var(--text-muted)">
       Buscar una ciudad manualmente
     </button>
   </div>
@@ -122,7 +133,7 @@
 
     <!-- ── TOP BAR ─────────────────────────────────── -->
     <header class="sticky top-0 z-50">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-2">
 
         <!-- Search -->
         <button id="btn-open-search"
@@ -131,7 +142,10 @@
           <svg class="w-4 h-4 text-white/40 group-hover:text-white/70 transition-smooth flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
           </svg>
-          <span class="text-white/40 group-hover:text-white/60 transition-smooth text-sm">Buscar ciudad…</span>
+          <span class="text-white/40 group-hover:text-white/60 transition-smooth text-sm truncate">
+            <span class="hidden sm:inline">Buscar ciudad…</span>
+            <span class="sm:hidden">Buscar…</span>
+          </span>
         </button>
 
         <!-- Unit toggle -->
@@ -154,6 +168,25 @@
           </svg>
         </button>
 
+        <!-- Compare cities -->
+        <button id="btn-compare"
+          class="glass rounded-2xl p-2.5 hover-lift transition-smooth"
+          aria-label="Comparar ciudades" title="Comparar ciudades">
+          <svg class="w-5 h-5" style="color:var(--text-secondary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </button>
+
+        <!-- Settings -->
+        <button id="btn-settings"
+          class="glass rounded-2xl p-2.5 hover-lift transition-smooth"
+          aria-label="Ajustes" title="Ajustes">
+          <svg class="w-5 h-5" style="color:var(--text-secondary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
         <!-- Geolocate -->
         <button id="btn-geolocate"
           class="glass rounded-2xl p-2.5 hover-lift transition-smooth"
@@ -167,16 +200,33 @@
     </header>
 
     <!-- ── CITY CHIPS ─────────────────────────────── -->
-    <div class="max-w-3xl mx-auto px-4 pb-3">
+    <div class="max-w-6xl mx-auto px-4 pb-3">
       <div id="city-chips" class="flex gap-1.5 overflow-x-auto pb-0.5 hourly-scroll" role="tablist" aria-label="Ciudades"></div>
     </div>
 
     <!-- ── MAIN CONTENT ──────────────────────────── -->
-    <main class="max-w-3xl mx-auto px-4 pb-8">
+    <main class="max-w-6xl mx-auto px-4 pb-8">
 
       <!-- Hero -->
       <section class="fade-in text-center py-6 lg:py-10">
-        <div class="text-white/50 text-xs font-semibold tracking-widest uppercase mb-3" id="hero-city-name"></div>
+        <div class="flex items-center justify-center gap-2.5 mb-3 flex-wrap">
+          <div class="text-xs font-semibold tracking-widest uppercase" style="color:var(--text-muted)" id="hero-city-name"></div>
+          <button id="btn-pin-city"
+            class="glass inline-flex items-center justify-center w-7 h-7 rounded-full transition-smooth hover-lift text-xs"
+            style="color:var(--text-muted);border:1px solid var(--glass-strong-border)"
+            title="Fijar como ciudad principal" aria-label="Fijar como ciudad principal">
+            <span id="pin-city-icon">☆</span>
+          </button>
+          <button id="btn-refresh"
+            class="glass inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full transition-smooth hover-lift"
+            style="color:var(--text-primary);border:1px solid var(--glass-strong-border)"
+            title="Actualizar datos" aria-label="Actualizar datos">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span id="hero-updated">Actualizar</span>
+          </button>
+        </div>
 
         <div class="flex items-center justify-center gap-4 mb-2">
           <div id="hero-icon" class="scale-in fade-in-delay-1 flex-shrink-0"></div>
@@ -188,6 +238,9 @@
         <div id="hero-condition" class="text-xl text-white/80 font-light mb-1 fade-in fade-in-delay-2 whitespace-nowrap"></div>
         <div id="hero-feels" class="text-white/50 text-sm fade-in fade-in-delay-3"></div>
         <div id="hero-hi-lo" class="text-white/60 text-sm mt-0.5 fade-in fade-in-delay-4"></div>
+
+        <!-- Quick advice pill -->
+        <div id="hero-advice" class="hidden mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium glass fade-in fade-in-delay-4" style="color:var(--text-primary)"></div>
 
         <!-- Quick stats -->
         <div class="flex items-center justify-center gap-5 mt-5 flex-wrap fade-in fade-in-delay-5 text-sm text-white/50">
@@ -256,43 +309,25 @@
       </div>
 
       <!-- Hourly forecast -->
-      <section class="glass rounded-3xl p-4 mb-4 fade-in fade-in-delay-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-white/40 text-xs font-semibold uppercase tracking-widest">Próximas 24 horas</h2>
-          <div class="flex gap-1.5">
-            <button id="hourly-prev"
-              class="glass rounded-full p-1.5 hover-lift transition-smooth"
-              aria-label="Horas anteriores">
-              <svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
-              </svg>
-            </button>
-            <button id="hourly-next"
-              class="glass rounded-full p-1.5 hover-lift transition-smooth"
-              aria-label="Horas siguientes">
-              <svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div id="hourly-scroll" class="flex gap-2 hourly-scroll pb-1"></div>
-        <div class="mt-3 pt-3 border-t" style="border-color:var(--divider)">
-          <svg id="temp-chart" width="100%" height="56" class="overflow-visible"></svg>
-        </div>
-      </section>
+      <HourlyForecast />
 
-      <!-- 7/14-day forecast -->
-      <section class="glass rounded-3xl p-4 mb-4 fade-in fade-in-delay-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-white/40 text-xs font-semibold uppercase tracking-widest">Previsión</h2>
-          <div class="flex gap-1.5">
-            <button id="btn-7days"  class="text-xs px-3 py-1 rounded-xl bg-white/10 text-white/80 font-medium transition-smooth">7 días</button>
-            <button id="btn-14days" class="text-xs px-3 py-1 rounded-xl text-white/40 font-medium hover:text-white/70 transition-smooth">14 días</button>
-          </div>
+      <!-- Desktop 2-column dashboard (mobile stays 1 column) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+        <div class="lg:col-span-5">
+          <DailyForecast />
         </div>
-        <div id="daily-list" class="flex flex-col gap-0.5"></div>
-      </section>
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <WindCard />
+            <MoonPhaseCard />
+          </div>
+          <AirQualityCard />
+          <BestHourCard />
+        </div>
+      </div>
+
+      <!-- Live rain radar (full width) -->
+      <RadarCard />
 
       <!-- Current conditions — collapsible -->
       <section class="glass rounded-3xl p-4 mb-4 fade-in fade-in-delay-5">
@@ -317,39 +352,25 @@
   </div>
 
   <!-- ── SEARCH MODAL ─────────────────────────────── -->
-  <div id="search-modal" class="hidden fixed inset-0 z-50 modal-backdrop" role="dialog" aria-modal="true">
-    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="modal-backdrop-close"></div>
-    <div class="relative z-10 flex flex-col h-full max-w-3xl mx-auto px-4 pt-14">
-      <div class="glass-strong rounded-3xl p-4 modal-content">
-        <div class="flex items-center gap-3 mb-3">
-          <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
-          </svg>
-          <input id="city-search-input" type="text" placeholder="Buscar ciudad…"
-            class="flex-1 bg-transparent text-sm focus:outline-none search-input"
-            style="color:var(--text-primary)"
-            autocomplete="off" spellcheck="false"
-            aria-autocomplete="list" aria-controls="search-results"/>
-          <button id="btn-close-search" class="text-white/40 hover:text-white/70 transition-smooth p-1" aria-label="Cerrar">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
+  <SearchModal />
+  <DayDetailModal />
+  <CompareModal />
+  <SettingsModal />
 
-        <div id="search-results" role="listbox" class="flex flex-col gap-0.5 max-h-64 overflow-y-auto"></div>
-
-        <div id="saved-cities-section" class="mt-3">
-          <div class="text-white/30 text-xs uppercase tracking-widest mb-1.5 font-semibold px-2">Guardadas</div>
-          <div id="saved-cities-list" class="flex flex-col gap-0.5"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Floating Action Button: Share -->
+  <button id="btn-share"
+    class="glass-strong fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full flex items-center justify-center hover-lift transition-smooth shadow-lg"
+    style="color:var(--text-primary);border:1px solid var(--glass-strong-border)"
+    title="Compartir previsión" aria-label="Compartir previsión">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+    </svg>
+    <span id="share-label" class="sr-only">Compartir</span>
+  </button>
 </div>
 
 <script>
-import { fetchWeather, getCurrentPosition, searchCities, reversGeocode, parseHourlyForecast, parseDailyForecast } from '../utils/weather-api.js';
+import { fetchWeather, fetchAirQuality, getCurrentPosition, searchCities, reversGeocode, parseHourlyForecast, parseDailyForecast } from '../utils/weather-api.js';
 import { getWeatherInfo, getTheme, windDirection, uvLabel } from '../utils/weather-codes.js';
 import { formatTemp, tempNum, formatHour, formatDay, formatWind, formatVisibility, formatPressure, formatPrecip, formatHumidity, isToday, cityLabel } from '../utils/formatters.js';
 
@@ -358,6 +379,7 @@ let unit: 'C' | 'F' = 'C';
 let cities: Array<{id:string;name:string;lat:number;lon:number;isGeo?:boolean}> = [];
 let activeCityId: string | null = null;
 let weatherCache: Record<string, any> = {};
+let aqiCache: Record<string, any> = {};
 let showDays = 7;
 let searchDebounce: ReturnType<typeof setTimeout>;
 let selectedDayIdx: number | null = null;
@@ -378,6 +400,8 @@ function genId(lat: number, lon: number) { return `${lat.toFixed(4)}_${lon.toFix
 // ── THEME ─────────────────────────────────────────────
 function applyTheme(theme: string) {
   document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f0f4f8' : '#030712');
   try { localStorage.setItem('weather-theme', theme); } catch {}
 }
 
@@ -587,7 +611,7 @@ function animateCounter(el: HTMLElement, target: number | string, suffix: string
 
 // ── RENDER HOURLY ─────────────────────────────────────
 function renderHourly(weather: any) {
-  const hours = parseHourlyForecast(weather.hourly);
+  const hours = parseHourlyForecast(weather.hourly, weather.current?.time);
   const container = $('hourly-scroll');
   container.innerHTML = '';
   hours.slice(0, 25).forEach((h: any, i: number) => {
@@ -651,6 +675,17 @@ function renderMetrics(weather: any) {
   const daily = weather.daily;
   const uv = uvLabel(c.uv_index);
 
+  const pressureTrend = (() => {
+    const pArr = weather.hourly?.surface_pressure;
+    if (!pArr || pArr.length < 4) return undefined;
+    const nowP = c.surface_pressure ?? pArr[0];
+    const nextP = pArr[Math.min(3, pArr.length - 1)];
+    const diff = nextP - nowP;
+    if (diff > 0.8) return '↗ Subiendo';
+    if (diff < -0.8) return '↘ Bajando';
+    return '→ Estable';
+  })();
+
   const all = [
     { icon:'💧', label:'Humedad',      value:formatHumidity(c.relative_humidity_2m) },
     { icon:'🌬️', label:'Viento',       value:formatWind(c.wind_speed_10m), sub:windDirection(c.wind_direction_10m) },
@@ -659,7 +694,7 @@ function renderMetrics(weather: any) {
     { icon:'☁️', label:'Nubosidad',    value:`${c.cloud_cover ?? '--'}%` },
     { icon:'🌧️', label:'Precipitación',value:formatPrecip(c.precipitation) },
     { icon:'🧊', label:'Pto. rocío',   value:formatTemp(c.dew_point_2m, unit) },
-    { icon:'🔵', label:'Presión',      value:formatPressure(c.surface_pressure) },
+    { icon:'🔵', label:'Presión',      value:formatPressure(c.surface_pressure), sub:pressureTrend },
     { icon:'👁️', label:'Visibilidad',  value:formatVisibility(c.visibility) },
     { icon:'☀️', label:'Índice UV',    value:`${c.uv_index ?? '--'}`, sub:uv.label, subColor:uv.color },
     { icon:'🌅', label:'Amanecer',     value:daily?.sunrise?.[0] ? formatHour(daily.sunrise[0]) : '--' },
@@ -714,11 +749,15 @@ function renderDaily(weather: any) {
 
     const minN = tempNum(d.tempMin, unit);
     const maxN = tempNum(d.tempMax, unit);
-    const barLeft = `${Math.max(0, ((tempNum(gMin, unit) - minN) < 0 ? ((minN - tempNum(gMin, unit)) / (range + 2)) * 100 : 0))}%`;
     const globalMinN = unit === 'F' ? (gMin * 9/5 + 32) : gMin;
     const globalMaxN = unit === 'F' ? (gMax * 9/5 + 32) : gMax;
-    const barL = `${Math.max(0, ((minN - globalMinN) / ((globalMaxN - globalMinN) || 1)) * 100)}%`;
-    const barW = `${Math.min(100, ((maxN - minN) / ((globalMaxN - globalMinN) || 1)) * 100)}%`;
+    const minRaw = unit === 'F' ? (d.tempMin * 9/5 + 32) : d.tempMin;
+    const maxRaw = unit === 'F' ? (d.tempMax * 9/5 + 32) : d.tempMax;
+    const span = (globalMaxN - globalMinN) || 1;
+    const leftPct = Math.max(0, Math.min(100, ((minRaw - globalMinN) / span) * 100));
+    const widthPct = Math.max(4, Math.min(100 - leftPct, ((maxRaw - minRaw) / span) * 100));
+    const barL = `${leftPct}%`;
+    const barW = `${widthPct}%`;
 
     row.innerHTML = `
       <div class="w-10 text-sm font-medium flex-shrink-0 ${today ? 'text-indigo-400 font-semibold' : 'text-white/60'}">
@@ -801,7 +840,11 @@ function renderDaily(weather: any) {
 function renderCityChips() {
   const container = $('city-chips');
   container.innerHTML = '';
+  let favId: string | null = null;
+  try { favId = localStorage.getItem('weather-default-city'); } catch {}
   cities.forEach(city => {
+    const isFav = favId != null && favId === city.id;
+    const starHtml = isFav ? `<span class="text-amber-400 text-xs leading-none flex-shrink-0" aria-label="Favorita">★</span>` : '';
     const btn = document.createElement('button');
     btn.className = `city-chip ${city.id === activeCityId ? 'active' : ''}`;
     btn.setAttribute('role', 'tab');
@@ -816,10 +859,11 @@ function renderCityChips() {
         <svg class="w-3.5 h-3.5 flex-shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5z"/>
         </svg>
+        ${starHtml}
         <span class="max-w-[110px] truncate">${label}</span>
       `;
     } else {
-      btn.innerHTML = `<span class="max-w-[100px] truncate">${label}</span>`;
+      btn.innerHTML = `${starHtml}<span class="max-w-[100px] truncate">${label}</span>`;
     }
 
     if (!city.isGeo) {
@@ -873,6 +917,14 @@ async function loadWeather(lat: number, lon: number, name: string) {
     renderHero(data, name);
     renderHourly(data);
     renderMetrics(data);
+    renderWindCard(data);
+    renderMoonPhase();
+    renderAdvice(data);
+    renderBestHour(data);
+    renderRadar(lat, lon);
+    updateTimestamp();
+    syncPinIcon();
+    loadAndRenderAirQuality(lat, lon, key);
     renderDaily(data);
     // Reset metrics collapsible
     metricsOpen = false;
@@ -1130,6 +1182,472 @@ $('btn-welcome-geo').addEventListener('click', async () => {
     $('error-msg').textContent = 'No se pudo obtener tu ubicación. Activa el GPS o busca una ciudad.';
     showState('error');
   }
+});
+
+// ── AIR QUALITY (EAQI) ────────────────────────────────
+function aqiMeta(aqi: number): { label: string; color: string; bg: string; desc: string } {
+  if (aqi <= 20) return { label: 'Buena', color: '#34d399', bg: 'rgba(52,211,153,0.18)', desc: 'Aire limpio. Ideal para actividades al aire libre.' };
+  if (aqi <= 40) return { label: 'Aceptable', color: '#a3e635', bg: 'rgba(163,230,53,0.18)', desc: 'Calidad adecuada para la mayoría de las personas.' };
+  if (aqi <= 60) return { label: 'Moderada', color: '#fbbf24', bg: 'rgba(251,191,36,0.18)', desc: 'Personas muy sensibles podrían notar molestias leves.' };
+  if (aqi <= 80) return { label: 'Mala', color: '#fb923c', bg: 'rgba(251,146,60,0.18)', desc: 'Conviene reducir el esfuerzo físico prolongado al aire libre.' };
+  if (aqi <= 100) return { label: 'Muy mala', color: '#f87171', bg: 'rgba(248,113,113,0.18)', desc: 'Evita actividades intensas al aire libre.' };
+  return { label: 'Extremadamente mala', color: '#c084fc', bg: 'rgba(192,132,252,0.18)', desc: 'Permanece en interiores en la medida de lo posible.' };
+}
+
+function renderAirQuality(data: any) {
+  const section = $('aqi-section');
+  const cur = data?.current;
+  if (!cur || cur.european_aqi === null || cur.european_aqi === undefined) {
+    section.classList.add('hidden');
+    return;
+  }
+  const aqi = Math.round(cur.european_aqi);
+  const meta = aqiMeta(aqi);
+  const badge = $('aqi-badge');
+  badge.textContent = meta.label;
+  badge.style.color = meta.color;
+  badge.style.background = meta.bg;
+
+  $('aqi-value').textContent = String(aqi);
+  $('aqi-label').textContent = meta.label;
+  $('aqi-desc').textContent = meta.desc;
+
+  const bar = $('aqi-bar');
+  bar.style.width = `${Math.min(100, Math.max(4, aqi))}%`;
+  bar.style.background = meta.color;
+
+  const fmt = (v: number | null | undefined) => (v === null || v === undefined ? '--' : `${v.toFixed(1)} µg/m³`);
+  $('aqi-pm25').textContent = fmt(cur.pm2_5);
+  $('aqi-pm10').textContent = fmt(cur.pm10);
+  $('aqi-o3').textContent = fmt(cur.ozone);
+  $('aqi-no2').textContent = fmt(cur.nitrogen_dioxide);
+
+  const pollenRow = $('aqi-pollen-row');
+  const hasPollen = cur.grass_pollen != null || cur.birch_pollen != null || cur.olive_pollen != null;
+  if (hasPollen) {
+    const pFmt = (v: number | null | undefined) => (v == null ? '--' : `${Math.round(v)} g/m³`);
+    $('pollen-grass').textContent = pFmt(cur.grass_pollen);
+    $('pollen-birch').textContent = pFmt(cur.birch_pollen);
+    $('pollen-olive').textContent = pFmt(cur.olive_pollen);
+    pollenRow.classList.remove('hidden');
+  } else {
+    pollenRow.classList.add('hidden');
+  }
+
+  section.classList.remove('hidden');
+}
+
+async function loadAndRenderAirQuality(lat: number, lon: number, key: string) {
+  try {
+    let data = aqiCache[key];
+    if (!data) {
+      data = await fetchAirQuality(lat, lon);
+      aqiCache[key] = data;
+    }
+    renderAirQuality(data);
+  } catch {
+    $('aqi-section').classList.add('hidden');
+  }
+}
+
+// ── WIND CARD ─────────────────────────────────────────
+function windScaleLabel(kmh: number): string {
+  if (kmh < 5) return 'Calma';
+  if (kmh < 15) return 'Brisa ligera';
+  if (kmh < 28) return 'Viento moderado';
+  if (kmh < 45) return 'Viento fuerte';
+  return 'Temporal / rachas muy fuertes';
+}
+
+function renderWindCard(data: any) {
+  const cur = data?.current;
+  if (!cur) return;
+  const speed = Math.round(cur.wind_speed_10m ?? 0);
+  const gusts = cur.wind_gusts_10m != null ? `${Math.round(cur.wind_gusts_10m)} km/h` : '--';
+  const deg = Math.round(cur.wind_direction_10m ?? 0);
+  const dirLabel = windDirection(deg);
+
+  $('wind-card-speed').textContent = String(speed);
+  $('wind-card-gusts').textContent = gusts;
+  $('wind-card-dir').textContent = `${dirLabel} · ${deg}°`;
+  $('wind-card-desc').textContent = windScaleLabel(speed);
+  const arrow = $('wind-compass-arrow');
+  if (arrow) arrow.style.transform = `rotate(${deg}deg)`;
+}
+
+// ── MOON PHASE ────────────────────────────────────────
+function getMoonPhase(date = new Date()) {
+  const synodic = 29.530588853;
+  // Known new moon: 2000-01-06 18:14 UTC
+  const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+  const days = (date.getTime() - ref) / 86400000;
+  const age = ((days % synodic) + synodic) % synodic;
+  const phase = age / synodic; // 0..1
+  const illumination = Math.round((1 - Math.cos(phase * 2 * Math.PI)) * 50);
+
+  let name = 'Luna nueva';
+  let emoji = '🌑';
+  if (phase < 0.03 || phase > 0.97) { name = 'Luna nueva'; emoji = '🌑'; }
+  else if (phase < 0.22) { name = 'Luna creciente'; emoji = '🌒'; }
+  else if (phase < 0.28) { name = 'Cuarto creciente'; emoji = '🌓'; }
+  else if (phase < 0.47) { name = 'Gibosa creciente'; emoji = '🌔'; }
+  else if (phase < 0.53) { name = 'Luna llena'; emoji = '🌕'; }
+  else if (phase < 0.72) { name = 'Gibosa menguante'; emoji = '🌖'; }
+  else if (phase < 0.78) { name = 'Cuarto menguante'; emoji = '🌗'; }
+  else { name = 'Luna menguante'; emoji = '🌘'; }
+
+  let daysToFull = (synodic / 2) - age;
+  if (daysToFull < 0) daysToFull += synodic;
+  return { name, emoji, illumination, daysToFull: Math.round(daysToFull) };
+}
+
+function renderMoonPhase() {
+  const moon = getMoonPhase();
+  $('moon-phase-name').textContent = moon.name;
+  $('moon-illum-badge').textContent = `${moon.illumination}%`;
+  $('moon-illum-text').textContent = `Iluminación: ${moon.illumination}%`;
+  $('moon-next-full').textContent =
+    moon.daysToFull === 0
+      ? '¡Esta noche hay luna llena!'
+      : `Próxima luna llena: en ${moon.daysToFull} ${moon.daysToFull === 1 ? 'día' : 'días'}`;
+  $('moon-svg-wrap').innerHTML = `<span class="text-5xl leading-none select-none" aria-label="${moon.name}">${moon.emoji}</span>`;
+}
+
+// ── QUICK ADVICE PILL ─────────────────────────────────
+function renderAdvice(data: any) {
+  const pill = $('hero-advice');
+  const cur = data?.current;
+  const hourly = parseHourlyForecast(data.hourly, data.current?.time);
+  const tips: string[] = [];
+
+  const nextRain = hourly.slice(0, 12).find((h) => (h.precipProb ?? 0) >= 50);
+  if (nextRain) {
+    tips.push(`☂️ Lleva paraguas: ${nextRain.precipProb}% de lluvia hacia las ${formatHour(nextRain.time)}`);
+  }
+  if ((cur?.uv_index ?? 0) >= 6) {
+    tips.push(`🧴 UV alto (${Math.round(cur.uv_index)}): usa protección solar`);
+  }
+  if ((cur?.wind_gusts_10m ?? 0) >= 40) {
+    tips.push(`💨 Rachas fuertes de ${Math.round(cur.wind_gusts_10m)} km/h`);
+  }
+  if (tips.length === 0) {
+    const temp = cur?.temperature_2m ?? 20;
+    if (temp <= 8) tips.push('🧥 Abrígate bien, hace frío fuera');
+    else if (temp >= 30) tips.push('💧 Calor intenso, mantente hidratado');
+  }
+
+  if (tips.length > 0) {
+    pill.textContent = tips[0];
+    pill.classList.remove('hidden');
+  } else {
+    pill.classList.add('hidden');
+  }
+}
+
+// ── TIMESTAMP & MANUAL REFRESH ────────────────────────
+function updateTimestamp() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  $('hero-updated').textContent = `Act. ${hh}:${mm}`;
+}
+
+$('btn-refresh').addEventListener('click', async () => {
+  const city = cities.find((c) => c.id === activeCityId);
+  if (!city) return;
+  const icon = $('refresh-icon');
+  icon.classList.add('animate-spin');
+  delete weatherCache[genId(city.lat, city.lon)];
+  delete aqiCache[genId(city.lat, city.lon)];
+  try {
+    await loadWeather(city.lat, city.lon, city.name);
+  } finally {
+    setTimeout(() => icon.classList.remove('animate-spin'), 400);
+  }
+});
+
+// ── SETTINGS (WIND/PRESSURE UNITS & ANIMATED BG) ──────
+let windUnit: 'kmh' | 'ms' | 'mph' = 'kmh';
+let pressureUnit: 'hPa' | 'mmHg' = 'hPa';
+try {
+  const wu = localStorage.getItem('weather-wind-unit');
+  if (wu === 'ms' || wu === 'mph' || wu === 'kmh') windUnit = wu;
+  const pu = localStorage.getItem('weather-pressure-unit');
+  if (pu === 'mmHg' || pu === 'hPa') pressureUnit = pu;
+} catch {}
+
+function fmtWindPref(kmh: number): string {
+  if (windUnit === 'ms') return `${(kmh / 3.6).toFixed(1)} m/s`;
+  if (windUnit === 'mph') return `${Math.round(kmh * 0.621371)} mph`;
+  return `${Math.round(kmh)} km/h`;
+}
+
+function fmtPressurePref(hpa: number): string {
+  if (pressureUnit === 'mmHg') return `${Math.round(hpa * 0.750062)} mmHg`;
+  return `${Math.round(hpa)} hPa`;
+}
+
+function syncSettingsUI() {
+  document.querySelectorAll('.wind-unit-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-wind-unit') === windUnit;
+    (btn as HTMLElement).style.borderColor = active ? '#818cf8' : 'var(--glass-border)';
+    (btn as HTMLElement).style.color = active ? '#818cf8' : 'var(--text-secondary)';
+  });
+  document.querySelectorAll('.pressure-unit-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-pressure-unit') === pressureUnit;
+    (btn as HTMLElement).style.borderColor = active ? '#818cf8' : 'var(--glass-border)';
+    (btn as HTMLElement).style.color = active ? '#818cf8' : 'var(--text-secondary)';
+  });
+  const cb = $('toggle-animated-bg') as HTMLInputElement;
+  try { cb.checked = localStorage.getItem('weather-animated-bg') !== 'off'; } catch { cb.checked = true; }
+}
+
+const openSettings = () => { syncSettingsUI(); $('settings-modal').classList.remove('hidden'); };
+const closeSettings = () => $('settings-modal').classList.add('hidden');
+$('btn-settings').addEventListener('click', openSettings);
+$('btn-close-settings').addEventListener('click', closeSettings);
+$('settings-backdrop').addEventListener('click', closeSettings);
+
+document.querySelectorAll('.wind-unit-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    windUnit = (btn.getAttribute('data-wind-unit') as 'kmh' | 'ms' | 'mph') || 'kmh';
+    try { localStorage.setItem('weather-wind-unit', windUnit); } catch {}
+    syncSettingsUI();
+    const city = cities.find((c) => c.id === activeCityId);
+    if (city && weatherCache[genId(city.lat, city.lon)]) {
+      const d = weatherCache[genId(city.lat, city.lon)];
+      $('wind-card-speed').textContent = fmtWindPref(d.current.wind_speed_10m ?? 0).split(' ')[0];
+      $('wind-card-gusts').textContent = fmtWindPref(d.current.wind_gusts_10m ?? 0);
+    }
+  });
+});
+
+document.querySelectorAll('.pressure-unit-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    pressureUnit = (btn.getAttribute('data-pressure-unit') as 'hPa' | 'mmHg') || 'hPa';
+    try { localStorage.setItem('weather-pressure-unit', pressureUnit); } catch {}
+    syncSettingsUI();
+  });
+});
+
+$('toggle-animated-bg').addEventListener('change', (e) => {
+  const on = (e.target as HTMLInputElement).checked;
+  try { localStorage.setItem('weather-animated-bg', on ? 'on' : 'off'); } catch {}
+  const city = cities.find((c) => c.id === activeCityId);
+  if (city && weatherCache[genId(city.lat, city.lon)]) {
+    const cur = weatherCache[genId(city.lat, city.lon)].current;
+    const theme = getTheme(cur.weather_code, cur.is_day);
+    (window as any).setWeatherParticles?.(on ? theme.particles : 'none');
+  } else {
+    (window as any).setWeatherParticles?.('none');
+  }
+});
+
+// ── DAY DETAIL MODAL ──────────────────────────────────
+function openDayDetail(day: any) {
+  const info = getWeatherInfo(day.weatherCode);
+  const d = new Date(day.date + 'T12:00:00');
+  $('day-detail-title').textContent = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('day-detail-cond').textContent = info.label;
+  $('day-detail-icon').innerHTML = weatherIconHTML(day.weatherCode, 64);
+  $('day-detail-temps').textContent = `${tempNum(day.tempMax, unit)}° / ${tempNum(day.tempMin, unit)}°`;
+  $('day-detail-feels').textContent = `Sensación: ${tempNum(day.feelsMax, unit)}° / ${tempNum(day.feelsMin, unit)}°`;
+
+  const items = [
+    ['Prob. lluvia', `${day.precipProb ?? 0}%`],
+    ['Precipitación', formatPrecip(day.precipitation)],
+    ['Viento máx.', fmtWindPref(day.windMax ?? 0)],
+    ['UV máx.', `${Math.round(day.uvMax ?? 0)} (${uvLabel(day.uvMax ?? 0).label})`],
+    ['Amanecer', formatHour(day.sunrise)],
+    ['Atardecer', formatHour(day.sunset)],
+    ['Radiación solar', day.radiation != null ? `${day.radiation.toFixed(1)} MJ/m²` : '--'],
+    ['Presión (ref.)', fmtPressurePref(1013)],
+  ];
+  $('day-detail-grid').innerHTML = items.map(([k, v]) => `
+    <div class="rounded-2xl p-3" style="background:var(--glass-bg)">
+      <div style="color:var(--text-muted)">${k}</div>
+      <div class="font-semibold mt-0.5" style="color:var(--text-primary)">${v}</div>
+    </div>
+  `).join('');
+  $('day-detail-modal').classList.remove('hidden');
+}
+
+const closeDayDetail = () => $('day-detail-modal').classList.add('hidden');
+$('btn-close-day-detail').addEventListener('click', closeDayDetail);
+$('day-detail-backdrop').addEventListener('click', closeDayDetail);
+
+$('daily-list').addEventListener('click', (e) => {
+  const row = (e.target as HTMLElement).closest('.daily-row') as HTMLElement | null;
+  if (!row) return;
+  const idx = Number(row.dataset.idx ?? Array.from($('daily-list').children).indexOf(row));
+  const city = cities.find((c) => c.id === activeCityId);
+  if (!city) return;
+  const data = weatherCache[genId(city.lat, city.lon)];
+  if (!data) return;
+  const days = parseDailyForecast(data.daily);
+  if (days[idx]) openDayDetail(days[idx]);
+});
+
+// ── COMPARE CITIES MODAL ──────────────────────────────
+async function openCompare() {
+  const grid = $('compare-grid');
+  $('compare-modal').classList.remove('hidden');
+  if (cities.length === 0) {
+    grid.innerHTML = `<p class="text-sm col-span-full text-center py-6" style="color:var(--text-muted)">Añade ciudades para compararlas aquí.</p>`;
+    return;
+  }
+  grid.innerHTML = `<p class="text-sm col-span-full text-center py-6" style="color:var(--text-muted)">Cargando ciudades…</p>`;
+  const cards = await Promise.all(cities.map(async (c) => {
+    const key = genId(c.lat, c.lon);
+    let data = weatherCache[key];
+    if (!data) {
+      try { data = await fetchWeather(c.lat, c.lon); weatherCache[key] = data; } catch { return null; }
+    }
+    const cur = data.current;
+    const info = getWeatherInfo(cur.weather_code, cur.is_day);
+    return `
+      <button class="text-left rounded-2xl p-4 transition-smooth hover-lift" style="background:var(--glass-bg)" data-compare-city="${c.id}">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="font-semibold text-sm truncate" style="color:var(--text-primary)">${c.name}</div>
+          <div class="text-2xl font-light" style="color:var(--text-primary)">${tempNum(cur.temperature_2m, unit)}°</div>
+        </div>
+        <div class="flex items-center justify-between text-xs" style="color:var(--text-secondary)">
+          <span>${info.label}</span>
+          <span>💧 ${cur.relative_humidity_2m}% · 💨 ${fmtWindPref(cur.wind_speed_10m ?? 0)}</span>
+        </div>
+      </button>
+    `;
+  }));
+  grid.innerHTML = cards.filter(Boolean).join('');
+  grid.querySelectorAll('[data-compare-city]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-compare-city');
+      const city = cities.find((c) => c.id === id);
+      if (!city) return;
+      activeCityId = city.id;
+      saveCities();
+      renderCityChips();
+      loadWeather(city.lat, city.lon, city.name);
+      closeCompare();
+    });
+  });
+}
+
+const closeCompare = () => $('compare-modal').classList.add('hidden');
+$('btn-compare').addEventListener('click', openCompare);
+$('btn-close-compare').addEventListener('click', closeCompare);
+$('compare-backdrop').addEventListener('click', closeCompare);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDayDetail();
+    closeCompare();
+    closeSettings();
+  }
+});
+
+// ── BEST HOUR TO GO OUT ───────────────────────────────
+function renderBestHour(data: any) {
+  const card = $('best-hour-card');
+  const hours = parseHourlyForecast(data.hourly, data.current?.time).slice(0, 12);
+  if (!hours.length) { card.classList.add('hidden'); return; }
+
+  let best = hours[0];
+  let bestScore = -999;
+  for (const h of hours) {
+    const rainPenalty = (h.precipProb ?? 0) * 1.2;
+    const windPenalty = Math.max(0, (h.windSpeed ?? 0) - 10) * 1.5;
+    const tempDist = Math.abs((h.temp ?? 18) - 20) * 2;
+    const score = Math.round(100 - rainPenalty - windPenalty - tempDist);
+    if (score > bestScore) { bestScore = score; best = h; }
+  }
+
+  const label = bestScore >= 75 ? 'Ideal' : bestScore >= 50 ? 'Buena' : 'Regular';
+  $('best-hour-title').textContent = `Sobre las ${formatHour(best.time)} · ${formatTemp(best.temp, unit)}`;
+  $('best-hour-desc').textContent = `Lluvia ${best.precipProb ?? 0}% · Viento ${fmtWindPref(best.windSpeed ?? 0)}`;
+  $('best-hour-score').textContent = label;
+  card.classList.remove('hidden');
+}
+
+// ── LIVE RAIN RADAR (RAINVIEWER) ──────────────────────
+function renderRadar(lat: number, lon: number) {
+  const iframe = $('radar-iframe') as HTMLIFrameElement;
+  const link = $('radar-external') as HTMLAnchorElement;
+  const url = `https://www.rainviewer.com/map.html?loc=${lat.toFixed(3)},${lon.toFixed(3)},8&oFa=0&oC=0&oU=0&oCS=1&oF=0&oAP=0&c=3&o=83&lm=1&layer=radar&sm=1&sn=1`;
+  iframe.src = url;
+  link.href = url;
+}
+
+// ── SHARE FORECAST ────────────────────────────────────
+$('btn-share').addEventListener('click', async () => {
+  const city = cities.find((c) => c.id === activeCityId);
+  if (!city) return;
+  const d = weatherCache[genId(city.lat, city.lon)];
+  if (!d) return;
+  const cur = d.current;
+  const info = getWeatherInfo(cur.weather_code, cur.is_day);
+  const text = `${city.name}: ${formatTemp(cur.temperature_2m, unit)}, ${info.label}. Máx ${formatTemp(d.daily.temperature_2m_max[0], unit)} / Mín ${formatTemp(d.daily.temperature_2m_min[0], unit)}.`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `Tiempo en ${city.name}`, text });
+    } else {
+      await navigator.clipboard.writeText(text);
+      const lbl = $('share-label');
+      lbl.textContent = '¡Copiado!';
+      setTimeout(() => { lbl.textContent = 'Compartir'; }, 1800);
+    }
+  } catch {}
+});
+
+// ── INTERACTIVE CHART MODES ───────────────────────────
+let chartMode: 'temp' | 'rain' | 'wind' = 'temp';
+
+function updateChartForActiveCity() {
+  const city = cities.find((c) => c.id === activeCityId);
+  if (!city) return;
+  const d = weatherCache[genId(city.lat, city.lon)];
+  if (!d) return;
+  const hours = parseHourlyForecast(d.hourly, d.current?.time).slice(0, 25);
+  const values = chartMode === 'rain'
+    ? hours.map((h: any) => h.precipProb ?? 0)
+    : chartMode === 'wind'
+      ? hours.map((h: any) => h.windSpeed ?? 0)
+      : hours.map((h: any) => h.temp ?? 0);
+  renderTempChart(values);
+  $('chart-mode-hint').textContent =
+    chartMode === 'rain' ? 'Prob. de lluvia (%)' : chartMode === 'wind' ? 'Velocidad del viento' : 'Próximas 24 h';
+}
+
+document.querySelectorAll('.chart-mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    chartMode = (btn.getAttribute('data-chart-mode') as 'temp' | 'rain' | 'wind') || 'temp';
+    document.querySelectorAll('.chart-mode-btn').forEach((b) => {
+      const active = b.getAttribute('data-chart-mode') === chartMode;
+      (b as HTMLElement).style.background = active ? 'var(--glass-strong)' : 'transparent';
+      (b as HTMLElement).style.color = active ? 'var(--text-primary)' : 'var(--text-muted)';
+    });
+    updateChartForActiveCity();
+  });
+});
+
+// ── PIN DEFAULT CITY (STAR) ───────────────────────────
+function syncPinIcon() {
+  let favId: string | null = null;
+  try { favId = localStorage.getItem('weather-default-city'); } catch {}
+  const pinned = favId != null && favId === activeCityId;
+  $('pin-city-icon').textContent = pinned ? '★' : '☆';
+  ($('btn-pin-city') as HTMLElement).style.color = pinned ? '#fbbf24' : 'var(--text-muted)';
+}
+
+$('btn-pin-city').addEventListener('click', () => {
+  if (!activeCityId) return;
+  try {
+    const current = localStorage.getItem('weather-default-city');
+    if (current === activeCityId) localStorage.removeItem('weather-default-city');
+    else localStorage.setItem('weather-default-city', activeCityId);
+  } catch {}
+  syncPinIcon();
+  renderCityChips();
 });
 
 init();

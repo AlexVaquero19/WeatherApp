@@ -1,0 +1,19 @@
+---
+// CompareModal.astro — Side-by-side comparison of saved cities
+---
+<div id="compare-modal" class="hidden fixed inset-0 z-50 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compare-title">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="compare-backdrop"></div>
+  <div class="relative z-10 flex items-center justify-center min-h-full px-4 py-8">
+    <div class="glass-strong rounded-3xl p-5 w-full max-w-2xl modal-content max-h-[80dvh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="compare-title" class="text-lg font-semibold" style="color:var(--text-primary)">Comparar ciudades</h3>
+        <button id="btn-close-compare" class="p-1.5 rounded-xl hover:opacity-80 transition-smooth" style="color:var(--text-muted)" aria-label="Cerrar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+</div>

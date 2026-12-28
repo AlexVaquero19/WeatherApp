@@ -1,0 +1,45 @@
+---
+// SettingsModal.astro — Quick preferences modal (wind unit, pressure unit, animated background)
+---
+<div id="settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="settings-backdrop"></div>
+  <div class="relative z-10 flex items-center justify-center min-h-full px-4 py-8">
+    <div class="glass-strong rounded-3xl p-5 w-full max-w-sm modal-content">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="settings-title" class="text-lg font-semibold" style="color:var(--text-primary)">Ajustes</h3>
+        <button id="btn-close-settings" class="p-1.5 rounded-xl hover:opacity-80 transition-smooth" style="color:var(--text-muted)" aria-label="Cerrar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4 text-sm">
+        <div>
+          <div class="text-xs uppercase tracking-widest mb-2 font-semibold" style="color:var(--text-muted)">Unidad de viento</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-wind-unit="kmh" class="wind-unit-btn rounded-xl py-2 text-xs font-semibold transition-smooth glass">km/h</button>
+            <button data-wind-unit="ms" class="wind-unit-btn rounded-xl py-2 text-xs font-semibold transition-smooth glass">m/s</button>
+            <button data-wind-unit="mph" class="wind-unit-btn rounded-xl py-2 text-xs font-semibold transition-smooth glass">mph</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs uppercase tracking-widest mb-2 font-semibold" style="color:var(--text-muted)">Unidad de presión</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-pressure-unit="hPa" class="pressure-unit-btn rounded-xl py-2 text-xs font-semibold transition-smooth glass">hPa</button>
+            <button data-pressure-unit="mmHg" class="pressure-unit-btn rounded-xl py-2 text-xs font-semibold transition-smooth glass">mmHg</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 rounded-2xl p-3 cursor-pointer" style="background:var(--glass-bg)">
+          <div>
+            <div class="font-medium text-sm" style="color:var(--text-primary)">Fondo animado</div>
+            <div class="text-xs" style="color:var(--text-muted)">Partículas de lluvia, nieve y estrellas</div>
+          </div>
+          <input id="toggle-animated-bg" type="checkbox" checked class="w-4 h-4 accent-indigo-500 cursor-pointer" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>

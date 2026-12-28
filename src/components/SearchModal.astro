@@ -1,0 +1,32 @@
+---
+// SearchModal.astro — City search modal with saved cities list
+---
+<div id="search-modal" class="hidden fixed inset-0 z-50 modal-backdrop" role="dialog" aria-modal="true">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="modal-backdrop-close"></div>
+  <div class="relative z-10 max-w-xl mx-auto px-4 pt-20 pointer-events-none">
+    <div class="glass-strong rounded-3xl px-4 py-3 modal-content pointer-events-auto max-h-[75dvh] flex flex-col">
+      <div class="flex items-center gap-3">
+        <svg class="w-4 h-4 flex-shrink-0" style="color:var(--text-muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+        </svg>
+        <input id="city-search-input" type="text" placeholder="Buscar ciudad…"
+          class="flex-1 bg-transparent text-sm focus:outline-none search-input"
+          style="color:var(--text-primary)"
+          autocomplete="off" spellcheck="false"
+          aria-autocomplete="list" aria-controls="search-results"/>
+        <button id="btn-close-search" class="transition-smooth p-1 hover:opacity-80" style="color:var(--text-muted)" aria-label="Cerrar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="search-results" role="listbox" class="flex flex-col gap-0.5 max-h-64 overflow-y-auto empty:hidden pt-2 border-t" style="border-color:var(--divider)"></div>
+
+      <div id="saved-cities-section" class="pt-3 mt-2 border-t empty:hidden" style="border-color:var(--divider)">
+        <div class="text-xs uppercase tracking-widest mb-1.5 font-semibold px-2" style="color:var(--text-muted)">Guardadas</div>
+        <div id="saved-cities-list" class="flex flex-col gap-0.5 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+</div>

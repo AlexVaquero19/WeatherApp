@@ -1,0 +1,18 @@
+---
+// MoonPhaseCard.astro — Current lunar phase, illumination and next full moon
+---
+<section class="glass rounded-3xl p-4 fade-in fade-in-delay-5 h-full flex flex-col justify-between">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-muted)">Luna</h2>
+    <span id="moon-illum-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(129,140,248,0.16);color:#a5b4fc">--%</span>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <div id="moon-svg-wrap" class="w-16 h-16 flex-shrink-0 flex items-center justify-center"></div>
+    <div class="flex-1 min-w-0">
+      <div id="moon-phase-name" class="text-base font-medium leading-tight" style="color:var(--text-primary)">--</div>
+      <div id="moon-illum-text" class="text-xs mt-1" style="color:var(--text-secondary)">Iluminación: --%</div>
+      <div id="moon-next-full" class="text-xs mt-0.5" style="color:var(--text-muted)">Próxima luna llena: --</div>
+    </div>
+  </div>
+</section>
