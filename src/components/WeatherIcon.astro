@@ -1,209 +1,121 @@
 ---
-// WeatherIcon.astro — Animated SVG weather icons
+// WeatherIcon.astro — Animated SVG weather icons with gradients & crisp silhouettes
 interface Props {
   icon: string;
   size?: number;
   class?: string;
 }
 const { icon, size = 64, class: className = '' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+const cloudPath = "M20 44h24a10 10 0 0 0 1.4-19.9A13 13 0 0 0 21 20.5 9.5 9.5 0 0 0 20 44Z";
 ---
 
-{icon === 'sunny' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Despejado">
-    <!-- Sun core -->
-    <circle cx="32" cy="32" r="12" fill="#fbbf24" class="icon-sun-rays"/>
-    <!-- Rays -->
-    <g class="icon-sun" style="transform-origin: 32px 32px">
-      {[0,45,90,135,180,225,270,315].map((deg) => (
-        <line
-          x1="32" y1="8" x2="32" y2="14"
-          stroke="#fbbf24" stroke-width="3" stroke-linecap="round"
-          transform={`rotate(${deg} 32 32)`}
-          opacity="0.9"
-        />
+<svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label={icon}>
+  <defs>
+    <radialGradient id={`sun-${uid}`} cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="65%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </radialGradient>
+    <linearGradient id={`cloud-light-${uid}`} x1="0" y1="0" x2="0" y2="1"> <stop offset="0\%" stop-color="#f1f5f9" /> <stop offset="100\%" stop-color="#94a3b8" /> </linearGradient> <linearGradient id={`cloud-mid-${uid}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+    <linearGradient id={`cloud-dark-${uid}`} x1="0" y1="0" x2="0" y2="1"> <stop offset="0\%" stop-color="#64748b" /> <stop offset="100\%" stop-color="#334155" /> </linearGradient> <linearGradient id={`drop-${uid}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id={`bolt-${uid}`} x1="0" y1="0" x2="0" y2="1"> <stop offset="0\%" stop-color="#fef08a" /> <stop offset="100\%" stop-color="#f59e0b" /> </linearGradient> </defs>  {icon === 'sunny' && ( <g> <circle cx="32" cy="32" r="22" fill="#f59e0b" opacity="0.14" class="icon-sun-rays"/> <g class="icon-sun" style="transform-origin:32px 32px"> {[0,45,90,135,180,225,270,315].map((deg) => ( <line x1="32" y1="7" x2="32" y2="14" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" transform={`rotate(${deg} 32 32)`} />
+        ))}
+      </g>
+      <circle cx="32" cy="32" r="13" fill={`url(#sun-${uid})`} /> </g> )}  {icon === 'mostly-sunny' && ( <g> <g transform="translate(-8 -8) scale(0.85)"> <g class="icon-sun" style="transform-origin:32px 32px"> {[0,45,90,135,180,225,270,315].map((deg) => ( <line x1="32" y1="8" x2="32" y2="14" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" transform={`rotate(${deg} 32 32)`} />
+          ))}
+        </g>
+        <circle cx="32" cy="32" r="12" fill={`url(#sun-${uid})`} /> </g> <g class="icon-cloud" transform="translate(10 14) scale(0.75)"> <path d={cloudPath} fill={`url(#cloud-light-${uid})`} />
+      </g>
+    </g>
+  )}
+
+  {icon === 'partly-cloudy' && (
+    <g>
+      <g transform="translate(-8 -8) scale(0.8)">
+        <g class="icon-sun" style="transform-origin:32px 32px">
+          {[0,60,120,180,240,300].map((deg) => (
+            <line x1="32" y1="7" x2="32" y2="13" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" transform={`rotate(${deg} 32 32)`} /> ))} </g> <circle cx="32" cy="32" r="12" fill={`url(#sun-${uid})`} />
+      </g>
+      <g class="icon-cloud" transform="translate(4 6) scale(0.9)">
+        <path d={cloudPath} fill={`url(#cloud-light-${uid})`} /> </g> </g> )}  {icon === 'cloudy' && ( <g> <g transform="translate(10 -6) scale(0.72)" opacity="0.85"> <path d={cloudPath} fill={`url(#cloud-dark-${uid})`} />
+      </g>
+      <g class="icon-cloud" transform="translate(-2 4) scale(0.95)">
+        <path d={cloudPath} fill={`url(#cloud-mid-${uid})`} /> </g> </g> )}  {icon === 'foggy' && ( <g> <g transform="translate(0 -8) scale(0.92)" opacity="0.9"> <path d={cloudPath} fill={`url(#cloud-mid-${uid})`} />
+      </g>
+      <line x1="10" y1="38" x2="54" y2="38" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+      <line x1="15" y1="45" x2="49" y2="45" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+      <line x1="21" y1="52" x2="43" y2="52" stroke="#64748b" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+    </g>
+  )}
+
+  {icon === 'drizzle' && (
+    <g>
+      <g class="icon-cloud" transform="translate(0 -7) scale(0.92)">
+        <path d={cloudPath} fill={`url(#cloud-light-${uid})`} /> </g> {[22, 32, 42].map((x, i) => ( <path d={`M${x} 41c-1.8 2.8-2.8 4.4-2.8 5.6a2.8 2.8 0 0 0 5.6 0c0-1.2-1-2.8-2.8-5.6Z`}
+          fill="#7dd3fc" class="icon-rain-drop" style={`animation-delay:${i*0.3}s`} /> ))} </g> )}  {icon === 'rainy' && ( <g> <g class="icon-cloud" transform="translate(0 -7) scale(0.92)"> <path d={cloudPath} fill={`url(#cloud-mid-${uid})`} />
+      </g>
+      {[19, 28, 37, 46].map((x, i) => (
+        <path d={`M${x} 39c-2 3.5-3.2 5.4-3.2 7a3.2 3.2 0 0 0 6.4 0c0-1.6-1.2-3.5-3.2-7Z`} fill={`url(#drop-${uid})`} class="icon-rain-drop" style={`animation-delay:${i*0.2}s`} /> ))} </g> )}  {icon === 'heavy-rain' && ( <g> <g class="icon-cloud" transform="translate(0 -8) scale(0.95)"> <path d={cloudPath} fill={`url(#cloud-dark-${uid})`} />
+      </g>
+      {[16, 24, 32, 40, 48].map((x, i) => (
+        <line x1={x} y1={38 + (i%2)*2} x2={x-4} y2={52 + (i%2)*2}
+          stroke="#3b82f6" stroke-width="3" stroke-linecap="round"
+          class="icon-rain-drop" style={`animation-delay:${i*0.14}s`} /> ))} </g> )}  {icon === 'showers' && ( <g> <g transform="translate(-8 -10) scale(0.76)"> <g class="icon-sun" style="transform-origin:32px 32px"> {[0,60,120,180,240,300].map((deg) => ( <line x1="32" y1="8" x2="32" y2="14" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" transform={`rotate(${deg} 32 32)`} />
+          ))}
+        </g>
+        <circle cx="32" cy="32" r="12" fill={`url(#sun-${uid})`} /> </g> <g class="icon-cloud" transform="translate(4 -2) scale(0.86)"> <path d={cloudPath} fill={`url(#cloud-light-${uid})`} />
+      </g>
+      {[23, 33, 43].map((x, i) => (
+        <path d={`M${x} 41c-1.8 3-2.8 4.8-2.8 6.1a2.8 2.8 0 0 0 5.6 0c0-1.3-1-3.1-2.8-6.1Z`} fill={`url(#drop-${uid})`} class="icon-rain-drop" style={`animation-delay:${i*0.25}s`} /> ))} </g> )}  {icon === 'stormy' && ( <g> <g transform="translate(0 -9) scale(0.96)"> <path d={cloudPath} fill={`url(#cloud-dark-${uid})`} />
+      </g>
+      <line x1="18" y1="40" x2="15" y2="50" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" class="icon-rain-drop"/>
+      <line x1="46" y1="40" x2="43" y2="50" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" class="icon-rain-drop" style="animation-delay:.35s"/>
+      <path d="M35 30h-7l-4 14h6l-3 14 14-18h-7l4-10Z" fill={`url(#bolt-${uid})`} class="icon-lightning"/> </g> )}  {icon === 'snowy' && ( <g> <g class="icon-cloud" transform="translate(0 -7) scale(0.92)"> <path d={cloudPath} fill={`url(#cloud-light-${uid})`} />
+      </g>
+      {[20, 32, 44].map((x, i) => (
+        <g transform={`translate(${x}${46 + (i%2)*4})`} class="icon-snowflake" style={`animation-delay:${i*0.35}s`}> <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/> <line x1="-3.9" y1="-2.2" x2="3.9" y2="2.2" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/> <line x1="3.9" y1="-2.2" x2="-3.9" y2="2.2" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/> </g> ))} </g> )}  {icon === 'heavy-snow' && ( <g> <g transform="translate(0 -8) scale(0.95)"> <path d={cloudPath} fill={`url(#cloud-mid-${uid})`} />
+      </g>
+      {[16, 26, 36, 46].map((x, i) => (
+        <g transform={`translate(${x}${42 + (i%2)*8})`} class="icon-snowflake" style={`animation-delay:${i*0.25}s`}> <line x1="0" y1="-4" x2="0" y2="4" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/> <line x1="-3.5" y1="-2" x2="3.5" y2="2" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/> <line x1="3.5" y1="-2" x2="-3.5" y2="2" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/> </g> ))} </g> )}  {icon === 'sleet' && ( <g> <g class="icon-cloud" transform="translate(0 -7) scale(0.92)"> <path d={cloudPath} fill={`url(#cloud-mid-${uid})`} />
+      </g>
+      <path d="M21 40c-1.8 3-2.8 4.8-2.8 6a2.8 2.8 0 0 0 5.6 0c0-1.2-1-3-2.8-6Z" fill={`url(#drop-${uid})`} class="icon-rain-drop"/> <path d="M43 40c-1.8 3-2.8 4.8-2.8 6a2.8 2.8 0 0 0 5.6 0c0-1.2-1-3-2.8-6Z" fill={`url(#drop-${uid})`} class="icon-rain-drop" style="animation-delay:.25s"/>
+      <g transform="translate(32 49)" class="icon-snowflake" style="animation-delay:.35s">
+        <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+        <line x1="-3.9" y1="-2.2" x2="3.9" y2="2.2" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+        <line x1="3.9" y1="-2.2" x2="-3.9" y2="2.2" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+  )}
+
+  {icon === 'hail' && (
+    <g>
+      <g transform="translate(0 -8) scale(0.95)">
+        <path d={cloudPath} fill={`url(#cloud-dark-${uid})`} /> </g> {[[19,43],[30,49],[41,42],[48,50]].map(([cx,cy], i) => ( <polygon points={`${cx},${cy-3.5}${cx+3.5},${cy}${cx},${cy+3.5}${cx-3.5},${cy}`} fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" class="icon-rain-drop" style={`animation-delay:${i*0.2}s`} />
       ))}
     </g>
-    <!-- Glow -->
-    <circle cx="32" cy="32" r="16" fill="#fbbf24" opacity="0.12"/>
-  </svg>
-)}
+  )}
 
-{icon === 'mostly-sunny' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Principalmente despejado">
-    <circle cx="28" cy="28" r="10" fill="#fbbf24" class="icon-sun-rays"/>
-    <g class="icon-sun" style="transform-origin: 28px 28px">
-      {[0,60,120,180,240,300].map((deg) => (
-        <line x1="28" y1="8" x2="28" y2="13" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" transform={`rotate(${deg} 28 28)`} />
+  {icon === 'snow-showers' && (
+    <g>
+      <g transform="translate(-8 -10) scale(0.76)">
+        <g class="icon-sun" style="transform-origin:32px 32px">
+          {[0,60,120,180,240,300].map((deg) => (
+            <line x1="32" y1="8" x2="32" y2="14" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" transform={`rotate(${deg} 32 32)`} /> ))} </g> <circle cx="32" cy="32" r="12" fill={`url(#sun-${uid})`} />
+      </g>
+      <g class="icon-cloud" transform="translate(4 -2) scale(0.86)">
+        <path d={cloudPath} fill={`url(#cloud-light-${uid})`} /> </g> {[24, 38].map((x, i) => ( <g transform={`translate(${x} ${48 + i*3})`} class="icon-snowflake" style={`animation-delay:${i*0.4}s`}>
+          <line x1="0" y1="-4.2" x2="0" y2="4.2" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+          <line x1="-3.6" y1="-2.1" x2="3.6" y2="2.1" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+          <line x1="3.6" y1="-2.1" x2="-3.6" y2="2.1" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+        </g>
       ))}
     </g>
-    <ellipse cx="40" cy="40" rx="14" ry="9" fill="#94a3b8" class="icon-cloud"/>
-    <ellipse cx="34" cy="38" rx="9" ry="7" fill="#94a3b8" class="icon-cloud"/>
-    <ellipse cx="48" cy="41" rx="8" ry="6" fill="#94a3b8" class="icon-cloud"/>
-  </svg>
-)}
-
-{icon === 'partly-cloudy' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Parcialmente nublado">
-    <circle cx="22" cy="24" r="9" fill="#fbbf24" opacity="0.9" class="icon-sun-rays"/>
-    <g class="icon-sun" style="transform-origin: 22px 24px" opacity="0.8">
-      {[0,60,120,180,240,300].map((deg) => (
-        <line x1="22" y1="7" x2="22" y2="12" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" transform={`rotate(${deg} 22 24)`} />
-      ))}
-    </g>
-    <ellipse cx="40" cy="40" rx="16" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="32" cy="38" rx="11" ry="8" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="50" cy="42" rx="10" ry="7" fill="#64748b" class="icon-cloud"/>
-  </svg>
-)}
-
-{icon === 'cloudy' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Nublado">
-    <ellipse cx="36" cy="34" rx="20" ry="12" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="24" cy="32" rx="13" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="48" cy="36" rx="12" ry="9" fill="#475569" class="icon-cloud"/>
-    <ellipse cx="28" cy="28" rx="10" ry="8" fill="#64748b" class="icon-cloud" style="animation-delay:.3s"/>
-  </svg>
-)}
-
-{icon === 'foggy' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Niebla">
-    <ellipse cx="32" cy="22" rx="18" ry="9" fill="#64748b" opacity="0.6"/>
-    <line x1="10" y1="34" x2="54" y2="34" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
-    <line x1="14" y1="42" x2="50" y2="42" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
-    <line x1="18" y1="50" x2="46" y2="50" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
-  </svg>
-)}
-
-{(icon === 'drizzle' || icon === 'rainy') && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Lluvia">
-    <ellipse cx="36" cy="24" rx="18" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="22" cy="22" rx="11" ry="8" fill="#64748b" class="icon-cloud"/>
-    {[0,1,2,3].map((i) => (
-      <line
-        x1={18 + i*10} y1="38" x2={15 + i*10} y2="50"
-        stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"
-        class="icon-rain-drop"
-        style={`animation-delay:${i*0.25}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'heavy-rain' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Lluvia intensa">
-    <ellipse cx="36" cy="20" rx="18" ry="11" fill="#475569"/>
-    <ellipse cx="22" cy="18" rx="11" ry="9" fill="#475569"/>
-    {[0,1,2,3,4].map((i) => (
-      <line
-        x1={14 + i*9} y1="34" x2={11 + i*9} y2="52"
-        stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"
-        class="icon-rain-drop"
-        style={`animation-delay:${i*0.15}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'showers' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Chubascos">
-    <circle cx="22" cy="18" r="9" fill="#fbbf24" opacity="0.7"/>
-    <ellipse cx="40" cy="26" rx="16" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="28" cy="24" rx="10" ry="8" fill="#64748b" class="icon-cloud"/>
-    {[0,1,2].map((i) => (
-      <line
-        x1={24 + i*10} y1="38" x2={21 + i*10} y2="50"
-        stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"
-        class="icon-rain-drop"
-        style={`animation-delay:${i*0.3}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'stormy' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Tormenta">
-    <ellipse cx="36" cy="18" rx="20" ry="12" fill="#374151"/>
-    <ellipse cx="22" cy="16" rx="13" ry="10" fill="#374151"/>
-    {[0,1].map((i) => (
-      <line
-        x1={14 + i*26} y1="32" x2={11 + i*26} y2="44"
-        stroke="#60a5fa" stroke-width="2" stroke-linecap="round"
-        class="icon-rain-drop"
-        style={`animation-delay:${i*0.4}s`}
-      />
-    ))}
-    <!-- Lightning bolt -->
-    <polyline
-      points="36,28 30,40 36,40 28,56"
-      stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-      class="icon-lightning"
-    />
-  </svg>
-)}
-
-{icon === 'snowy' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Nieve">
-    <ellipse cx="36" cy="22" rx="18" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="22" cy="20" rx="11" ry="8" fill="#64748b" class="icon-cloud"/>
-    {[0,1,2,3].map((i) => (
-      <circle
-        cx={18 + i*10} cy={42 + (i%2)*8} r="2.5"
-        fill="#e0f2fe"
-        class="icon-snowflake"
-        style={`animation-delay:${i*0.4}s; animation-duration: ${2 + i*0.5}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'heavy-snow' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Nevada intensa">
-    <ellipse cx="36" cy="20" rx="18" ry="11" fill="#475569"/>
-    <ellipse cx="22" cy="18" rx="12" ry="9" fill="#475569"/>
-    {[0,1,2,3,4].map((i) => (
-      <circle
-        cx={14 + i*9} cy={40 + (i%2)*8} r="3"
-        fill="#bae6fd"
-        class="icon-snowflake"
-        style={`animation-delay:${i*0.3}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'sleet' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Aguanieve">
-    <ellipse cx="36" cy="22" rx="18" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="22" cy="20" rx="11" ry="8" fill="#64748b" class="icon-cloud"/>
-    <line x1="18" y1="36" x2="15" y2="48" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" class="icon-rain-drop"/>
-    <circle cx="28" cy="46" r="2.5" fill="#e0f2fe" class="icon-snowflake" style="animation-delay:.3s"/>
-    <line x1="38" y1="36" x2="35" y2="48" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" class="icon-rain-drop" style="animation-delay:.2s"/>
-    <circle cx="48" cy="44" r="2.5" fill="#e0f2fe" class="icon-snowflake" style="animation-delay:.5s"/>
-  </svg>
-)}
-
-{icon === 'hail' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Granizo">
-    <ellipse cx="36" cy="20" rx="18" ry="10" fill="#374151"/>
-    <ellipse cx="22" cy="18" rx="11" ry="8" fill="#374151"/>
-    {[0,1,2,3].map((i) => (
-      <circle
-        cx={18 + i*10} cy={42 + (i%2)*6} r="3.5"
-        fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"
-        class="icon-rain-drop"
-        style={`animation-delay:${i*0.2}s`}
-      />
-    ))}
-  </svg>
-)}
-
-{icon === 'snow-showers' && (
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" class={className} aria-label="Chubascos de nieve">
-    <circle cx="20" cy="16" r="8" fill="#fbbf24" opacity="0.7"/>
-    <ellipse cx="40" cy="24" rx="16" ry="10" fill="#64748b" class="icon-cloud"/>
-    <ellipse cx="28" cy="22" rx="10" ry="8" fill="#64748b" class="icon-cloud"/>
-    {[0,1,2].map((i) => (
-      <circle cx={22 + i*10} cy={42 + (i%2)*6} r="2.5" fill="#e0f2fe" class="icon-snowflake" style={`animation-delay:${i*0.4}s`}/>
-    ))}
-  </svg>
-)}
+  )}
+</svg>
