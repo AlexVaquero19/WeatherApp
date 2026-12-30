@@ -1,5 +1,5 @@
-const CACHE_NAME = 'weatherapp-v1';
-const STATIC_ASSETS = ['/', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'weatherapp-v2';
+const STATIC_ASSETS = ['./', './favicon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -36,18 +36,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for same-origin static assets
+  // Network-first for same-origin requests (HTML, CSS, JS) so updates show immediately
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((res) => {
+      fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
-            return res;
-          })
-      )
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
     );
   }
 });
