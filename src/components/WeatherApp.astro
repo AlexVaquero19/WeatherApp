@@ -381,6 +381,7 @@ let activeCityId: string | null = null;
 let weatherCache: Record<string, any> = {};
 let aqiCache: Record<string, any> = {};
 let showDays = 7;
+let dailyLockedH = 415; // altura fija de la lista diaria (medida con 7 días)
 let searchDebounce: ReturnType<typeof setTimeout>;
 let selectedDayIdx: number | null = null;
 let metricsOpen = false;
@@ -727,6 +728,13 @@ function renderDaily(weather: any) {
   list.innerHTML = '';
   selectedDayIdx = null;
 
+  // Mantener siempre la misma altura (la de 7 días); con 14 días hay scroll interno
+  if (dailyLockedH) {
+    list.style.flex = 'none';
+    list.style.height = `${dailyLockedH}px`;
+    list.style.maxHeight = `${dailyLockedH}px`;
+  }
+
   const allTemps = days.flatMap((d: any) => [d.tempMax, d.tempMin]);
   const gMax = Math.max(...allTemps);
   const gMin = Math.min(...allTemps);
@@ -831,6 +839,18 @@ function renderDaily(weather: any) {
     wrapper.appendChild(detail);
     list.appendChild(wrapper);
   });
+
+  // Primera vez (7 días): medir la altura ya renderizada y fijarla
+  if (!dailyLockedH && showDays === 7) {
+    requestAnimationFrame(() => {
+      dailyLockedH = list.clientHeight;
+      if (dailyLockedH > 0) {
+        list.style.flex = 'none';
+        list.style.height = `${dailyLockedH}px`;
+        list.style.maxHeight = `${dailyLockedH}px`;
+      }
+    });
+  }
 }
 
 // ── CITY CHIPS ────────────────────────────────────────
@@ -1103,10 +1123,17 @@ $('btn-unit-toggle').addEventListener('click', () => {
 });
 
 // 7/14 days toggle
+function paintDayButtons(active: number) {
+  for (const id of ['btn-7days', 'btn-14days']) {
+    const btn = $(id);
+    const isActive = Number(id === 'btn-7days' ? 7 : 14) === active;
+    btn.style.background = isActive ? 'var(--glass-strong)' : 'transparent';
+    btn.style.color = isActive ? 'var(--text-primary)' : 'var(--text-muted)';
+  }
+}
 $('btn-7days').addEventListener('click', () => {
   showDays = 7;
-  $('btn-7days').className  = 'text-xs px-3 py-1 rounded-xl bg-white/10 text-white/80 font-medium transition-smooth';
-  $('btn-14days').className = 'text-xs px-3 py-1 rounded-xl text-white/40 font-medium hover:text-white/70 transition-smooth';
+  paintDayButtons(7);
   if (activeCityId) {
     const city = cities.find(c => c.id === activeCityId);
     if (city) { const data = weatherCache[genId(city.lat, city.lon)]; if (data) renderDaily(data); }
@@ -1114,8 +1141,7 @@ $('btn-7days').addEventListener('click', () => {
 });
 $('btn-14days').addEventListener('click', () => {
   showDays = 14;
-  $('btn-14days').className = 'text-xs px-3 py-1 rounded-xl bg-white/10 text-white/80 font-medium transition-smooth';
-  $('btn-7days').className  = 'text-xs px-3 py-1 rounded-xl text-white/40 font-medium hover:text-white/70 transition-smooth';
+  paintDayButtons(14);
   if (activeCityId) {
     const city = cities.find(c => c.id === activeCityId);
     if (city) { const data = weatherCache[genId(city.lat, city.lon)]; if (data) renderDaily(data); }

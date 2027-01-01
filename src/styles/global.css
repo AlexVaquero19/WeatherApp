@@ -239,11 +239,12 @@ body {
   position:absolute; width:2px;
   background:linear-gradient(to bottom,rgba(251,191,36,0.4),transparent);
   transform-origin:bottom center;
+  transform:rotate(var(--rot, 0deg));
   animation:sun-ray-pulse ease-in-out infinite;
 }
 @keyframes sun-ray-pulse {
-  0%,100% { opacity:0.3; transform:scaleY(0.8); }
-  50% { opacity:0.7; transform:scaleY(1.1); }
+  0%,100% { opacity:0.3; transform:rotate(var(--rot, 0deg)) scaleY(0.8); }
+  50%     { opacity:0.7; transform:rotate(var(--rot, 0deg)) scaleY(1.1); }
 }
 
 /* =============================================
@@ -415,10 +416,10 @@ body {
   scrollbar-width:thin;
   scrollbar-color:var(--scrollbar-thumb) transparent;
   -webkit-overflow-scrolling:touch;
-  scroll-snap-type:x mandatory;
+  scroll-padding-left:0.25rem;
 }
 .hourly-scroll::-webkit-scrollbar { height:3px; }
-.hourly-item { scroll-snap-align:start; flex-shrink:0; }
+.hourly-item { flex-shrink:0; }
 
 /* =============================================
    DAILY ROW — expandable
